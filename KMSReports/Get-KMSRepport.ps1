@@ -16,7 +16,7 @@
     Auteur :        Alexis Texier (Nantes Université)
     Contact :       alexis.texier@univ-nantes.fr
     Créé :          23/04/2025
-    Mise à jour :   22/05/2025
+    Mise à jour :   05/06/2025
 
     Historique des versions :
     1.0.0 - (23/04/2025) Version initiale
@@ -25,6 +25,7 @@
                          Coloration du nom du produit en fonction de la date de fin de support
                          Choix du nombre de jours à conserver pour le graph d'activations journalières
     1.1.1 - (22/05/2025) Correction du tri sur les colonnes de dates
+    1.2.0 - (05/06/2025) Ajout de la gestion des erreurs courantes dans le rapport HTML
 #>
 
 
@@ -243,6 +244,11 @@ New-HTML -Encoding UTF8 -TitleText 'Activations KMS' -Online -FilePath $RapportH
                 New-TableHeader -Names 'Date' -BackGroundColor DarkBlue -Color White
                 New-TableHeader -Names 'Expiration' -BackGroundColor DarkBlue -Color White
             }
+            New-HTMLHeading -Heading h1 -HeadingText "Erreurs courantes"
+            New-HTMLList -Type Ordered {
+                New-HTMLListItem -Text "<span style=`"color:red; font-weight: bold;`">0xC004F042 :</span>  Clé du produit non installée ou clé obsolète sur le KMS"
+                New-HTMLListItem -Text "<span style=`"color:red; font-weight: bold;`">0xC004F06C :</span>  Horloge du client décalée de plus d`’une heure par rapport au serveur KMS"
+            }
         }
     }
     New-HTMLTab -Name 'Graph' -IconSolid image {
@@ -259,14 +265,6 @@ New-HTML -Encoding UTF8 -TitleText 'Activations KMS' -Online -FilePath $RapportH
                     New-TableHeader -Names 'Produit','OK','KO','Total' -BackGroundColor DarkBlue -Color WhiteSmoke -Alignment center
                     New-TableCondition -Name 'EOL' -ComparisonType 'string' -Operator contains -Value 'critical' -Color Red -FontWeight bold -Inline -HighlightHeaders 'Produit','EOL'
                     New-TableCondition -Name 'EOL' -ComparisonType 'string' -Operator contains -Value 'warning' -Color Orange -FontWeight bold -Inline -HighlightHeaders 'Produit','EOL'
-                    <#
-                    New-TableCondition -Name 'Produit' -ComparisonType 'string' -Operator like -Value '*2008*' -Color Red -FontWeight bold -Inline
-                    New-TableCondition -Name 'Produit' -ComparisonType 'string' -Operator like -Value '*2010*' -Color Red -FontWeight bold -Inline
-                    New-TableCondition -Name 'Produit' -ComparisonType 'string' -Operator like -Value '*2012*' -Color Red -FontWeight bold -Inline
-                    New-TableCondition -Name 'Produit' -ComparisonType 'string' -Operator like -Value '*2013*' -Color Red -FontWeight bold -Inline
-                    New-TableCondition -Name 'Produit' -ComparisonType 'string' -Operator like -Value '*2016*' -Color Orange -FontWeight bold -Inline
-                    New-TableCondition -Name 'Produit' -ComparisonType 'string' -Operator like -Value '*2019*' -Color Orange -FontWeight bold -Inline
-                    #>
                     New-TableHeader -Title 'Activations' -Names 'OK','KO','Total' -BackGroundColor DarkBlue -Color WhiteSmoke -Alignment center
                     New-TableContent -ColumnName 'Produit' -Alignment left
                     New-TableContent -ColumnName 'OK','KO','Total' -Alignment center
